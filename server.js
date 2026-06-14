@@ -114,7 +114,7 @@ const online = {};
 function onlineInfo(devId){ const o = online[devId]; if(!o) return null; const s = io.sockets.sockets.get(o.sid); if(!s||!s.connected){ delete online[devId]; return null; } return o; }
 function pushFriends(devId){ // tell a player the live status of friends they asked about
   const o = online[devId]; if(!o) return; const s = io.sockets.sockets.get(o.sid); if(!s) return;
-  const list = (s.data.friends||[]).map(f=>{ const fo = onlineInfo(f.id); return { id:f.id, nick: fo?fo.nick:f.nick, coat: fo?fo.coat:f.coat, elo: fo?fo.elo:(f.elo||1000), online: !!fo }; });
+  const list = (s.data.friends||[]).map(f=>{ const fo = onlineInfo(f.id); const ig = fo ? !!(io.sockets.sockets.get(fo.sid)||{}).data?.room : false; return { id:f.id, nick: fo?fo.nick:f.nick, coat: fo?fo.coat:f.coat, elo: fo?fo.elo:(f.elo||1000), wins: fo?fo.wins:0, games: fo?fo.games:0, level: fo?fo.level:1, online: !!fo, inGame: ig }; });
   s.emit('friendStatus', list);
 }
 function notifyFriendsOfMe(devId){ // when I come online/offline, refresh anyone who has me as friend
@@ -129,10 +129,35 @@ function pair(a, b, friends) {
   const room = 'r' + (nextRoom++);
   rooms[room] = { a: a.id, b: b.id };
   a.data.room = room; b.data.room = room;
+  a.data.oppDev = b.data.devId || ''; b.data.oppDev = a.data.devId || '';
   a.join(room); b.join(room);
   const mode = a.data.mode || 'cam';
   a.emit('matched', { room, friends, mode, initiator: true, oppNick: b.data.nick, oppCoat: b.data.coat, oppId: b.data.devId || '', oppElo: b.data.elo || 1000 });
   b.emit('matched', { room, friends, mode, initiator: false, oppNick: a.data.nick, oppCoat: a.data.coat, oppId: a.data.devId || '', oppElo: a.data.elo || 1000 });
+  if (friends) { notifyFriendsOfMe(a.data.devId); notifyFriendsOfMe(b.data.devId); }
+}
+
+// ---------- report-based timeouts (escalating) ----------
+const reportTracker = {}; // reportedDev -> { reasonKey -> Set(reporterDev) }
+const bans = {};          // dev -> { until, count, mins }
+function isBanned(dev){ if(!dev) return null; const b = bans[dev]; if (b && Date.now() < b.until) return b; return null; }
+function checkBan(socket){ const b = isBanned(socket.data && socket.data.devId); if (b) { socket.emit('banned', { minutes: Math.ceil((b.until - Date.now())/60000), until: b.until }); return true; } return false; }
+function recordReport(reportedDev, reporterDev, reason){
+  if (!reportedDev || !reporterDev || reportedDev === reporterDev) return;
+  const key = String(reason);
+  const t = reportTracker[reportedDev] || (reportTracker[reportedDev] = {});
+  const set = t[key] || (t[key] = new Set());
+  set.add(reporterDev);
+  if (set.size >= 20) {            // 20 unique reporters, same reason
+    set.clear();
+    const prev = bans[reportedDev];
+    const count = (prev ? prev.count : 0) + 1;
+    const mins = 30 * Math.pow(2, count - 1);   // 30, 60, 120, 240 ...
+    bans[reportedDev] = { until: Date.now() + mins * 60000, count, mins };
+    const o = online[reportedDev]; const rs = o && io.sockets.sockets.get(o.sid);
+    if (rs) { try { leaveRoom(rs); } catch(e){} rs.emit('banned', { minutes: mins, until: bans[reportedDev].until }); }
+    console.log('[BAN]', reportedDev, mins + 'min', 'x' + count);
+  }
 }
 function leaveRoom(s) {
   const room = s.data && s.data.room;
@@ -141,7 +166,8 @@ function leaveRoom(s) {
 }
 function ident(s, d) { s.data.nick = String((d && d.nick) || 'Dog').slice(0, 14); s.data.coat = (d && d.coat) || 'gray'; s.data.mode = (d && d.mode) || 'cam';
   if (d && d.devId) { s.data.devId = String(d.devId).slice(0,64); s.data.elo = (d && d.elo) || 1000;
-    online[s.data.devId] = { sid: s.id, nick: s.data.nick, coat: s.data.coat, elo: s.data.elo };
+    s.data.wins = (d && d.wins) || 0; s.data.games = (d && d.games) || 0; s.data.level = (d && d.level) || 1;
+    online[s.data.devId] = { sid: s.id, nick: s.data.nick, coat: s.data.coat, elo: s.data.elo, wins: s.data.wins, games: s.data.games, level: s.data.level, inGame: !!s.data.room };
   }
   if (d && Array.isArray(d.friends)) s.data.friends = d.friends.slice(0,100); }
 
@@ -151,6 +177,7 @@ io.on('connection', socket => {
   // random match (strangers) -> avatars only
   socket.on('queue', d => {
     ident(socket, d);
+    if (checkBan(socket)) return;
     const key = socket.data.mode + '|' + ((d && d.type) || 'casual');
     cleanupQueue(socket);
     const q = queues[key] || (queues[key] = []);
@@ -162,6 +189,7 @@ io.on('connection', socket => {
   // private friend room
   socket.on('createRoom', d => {
     ident(socket, d);
+    if (checkBan(socket)) return;
     cleanupCodes(socket);
     const code = genCode();
     codes[code] = socket.id;
@@ -170,6 +198,7 @@ io.on('connection', socket => {
   });
   socket.on('joinRoom', d => {
     ident(socket, d);
+    if (checkBan(socket)) return;
     const code = String((d && d.code) || '').toUpperCase().trim();
     const hostId = codes[code];
     const host = hostId && io.sockets.sockets.get(hostId);
@@ -202,6 +231,19 @@ io.on('connection', socket => {
     console.log('[REPORT]', JSON.stringify(r));
     try { fs.appendFileSync(path.join(__dirname, 'reports.log'), JSON.stringify(r) + '\n'); } catch (e) {}
     io.to('admins').emit('report', r);
+    recordReport(socket.data.oppDev, socket.data.devId, r.reason);
+  });
+
+  // add friend by exact nickname (case-insensitive) among online players
+  socket.on('friendReqByNick', d => {
+    d = d || {}; const nick = String(d.nick||'').trim().toLowerCase(); if (nick.length < 2) { socket.emit('friendReqResult', { ok:false, reason:'notfound' }); return; }
+    let targetId = null;
+    for (const did in online) { if (did !== socket.data.devId && String(online[did].nick||'').trim().toLowerCase() === nick) { targetId = did; break; } }
+    if (!targetId) { socket.emit('friendReqResult', { ok:false, reason:'notfound' }); return; }
+    const to = online[targetId]; const ts = to && io.sockets.sockets.get(to.sid);
+    if (!ts) { socket.emit('friendReqResult', { ok:false, reason:'offline' }); return; }
+    ts.emit('friendReq', { fromId: socket.data.devId, fromNick: socket.data.nick, fromCoat: socket.data.coat, fromElo: socket.data.elo||1000 });
+    socket.emit('friendReqResult', { ok:true });
   });
 
   // owner live feed of reports
