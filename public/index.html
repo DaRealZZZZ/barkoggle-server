@@ -1264,7 +1264,8 @@ function onFriendStatus(list){(list||[]).forEach(f=>{_frStatus[f.id]={online:f.o
 function onFriendReq(d){if(!_frReqs.some(r=>r.fromId===d.fromId))_frReqs.push(d);if(document.getElementById('ov-friends').classList.contains('open'))renderReqs();updateFrBadges();toast(frL((d.fromNick||'Jemand')+' will dich adden','Friend request from '+(d.fromNick||'someone')),'ic-paw');}
 function onFriendReqResult(d){if(d&&!d.ok){if(d.reason==='notfound')toast(frL('Spieler nicht gefunden (muss online sein)','Player not found (must be online)'),'ic-flag');else toast(frL('Spieler offline','Player offline'),'ic-flag');}else if(d&&d.ok)toast(frL('Anfrage gesendet','Request sent'),'ic-check');}
 function sendFriendReqByNick(){const de=LANG==='de';const el=document.getElementById('fr-add-nick');const nk=el?el.value.trim():'';if(nk.length<2){toast(de?'Name eingeben':'Enter a name','ic-flag');return;}if(!NET.connected){toast(de?'Nur online möglich':'Online only','ic-flag');return;}NET.sock.emit('friendReqByNick',{nick:nk});if(el)el.value='';toast(de?'Anfrage gesendet (wenn online)':'Request sent (if online)','ic-check');}
-function nickTaken(nick,cb){try{if(typeof sb!=='undefined'&&sb&&sb.rpc){sb.rpc('nickname_taken',{p_nick:nick,p_device:DID||''}).then(r=>{cb(!!(r&&r.data===true));}).catch(()=>cb(false));return;}}catch(e){}cb(false);}
+function nickTaken(nick,cb){let tries=0;(function go(){try{if(typeof sb!=='undefined'&&sb&&sb.rpc){sb.rpc('nickname_taken',{p_nick:nick,p_device:DID||''}).then(r=>cb(!!(r&&r.data===true))).catch(()=>cb(false));return;}}catch(e){}if(tries++<25){setTimeout(go,100);return;}cb(false);})();}
+function logout(){if(!confirm(LANG==='de'?'Abmelden und dieses Ger\u00e4t zur\u00fccksetzen? Dein lokaler Fortschritt auf diesem Ger\u00e4t geht verloren.':'Log out and reset this device? Local progress on this device will be lost.'))return;try{localStorage.removeItem('barkoggle_profile');localStorage.removeItem('barkoggle_device');}catch(e){}location.reload();}
 function onBanned(d){window._aborted=true;running=false;try{clearInterval(cdInterval);clearInterval(gameTick);clearInterval(oppTick);clearInterval(puTick);clearInterval(chaosTick);}catch(e){}try{stopMedia();}catch(e){}try{NET.leave();}catch(e){}const m=(d&&d.minutes)||30;if(typeof closeOverlay==='function'){['ov-code','ov-friends','ov-chal'].forEach(o=>closeOverlay(o));}go('menu');toast(LANG==='de'?('Gesperrt für '+m+' Min (zu viele Meldungen)'):('Banned for '+m+' min (too many reports)'),'ic-flag');}
 function onFriendAdded(d){addFriendLocal(d);if(document.getElementById('ov-friends').classList.contains('open'))renderFriends();}
 function onChallengeIn(d){_frChalQueue.push(d);if(!document.getElementById('ov-chal').classList.contains('open'))showNextChallenge();}
@@ -1469,6 +1470,8 @@ document.querySelectorAll('.taunt-btn').forEach(b=>b.onclick=()=>taunt(b.dataset
 document.getElementById('res-rematch').onclick=rematch;
 document.getElementById('res-home').onclick=leaveMatch;
 document.getElementById('set-save').onclick=saveSettings;
+document.getElementById('set-logout').onclick=logout;
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,function(){try{if(remoteAudioEl&&!window._oppMuted&&remoteAudioEl.paused)remoteAudioEl.play().catch(()=>{});}catch(e){}},{passive:true}));
 document.getElementById('set-logout').onclick=()=>{closeOverlay('ov-set');Store.del('barkoggle_profile');P=Object.assign({},DEF);P.elo={cam:1000,audio:1000,blind:1000,blitz:1000,marathon:1000,chaos:1000};go('auth');initAuth();};
 document.getElementById('set-sfx').onclick=function(){this.classList.toggle('on');};
 document.getElementById('set-cam').onclick=function(){this.classList.toggle('on');};
