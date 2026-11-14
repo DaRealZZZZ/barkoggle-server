@@ -5,191 +5,255 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neumann-O-Mat 45</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#1b1b2f;
-  --bg1:#ffd66b; --bg2:#ffb347;
-  --case:#f4e9d2; --case-dark:#d9c8a3;
-  --screen:#0f2a3d; --glow:#7dffb2; --glow2:#ffe66b;
-  --pink:#ff6fa5; --blue:#4fc3ff; --purple:#9b7bff; --red:#ff5a5a;
+  --ink:#2a2140;
+  --bg1:#ffd26a; --bg2:#ff9f4a;
+  --clay:#fbf0da; --clay2:#efdcb6;
+  --glow:#7dffb2; --glow2:#ffe66b;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
-  font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);
+  font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);overflow:hidden;
   background:
-    radial-gradient(circle at 1px 1px, rgba(27,27,47,.12) 1.5px, transparent 0) 0 0/26px 26px,
-    linear-gradient(160deg,var(--bg1),var(--bg2));
-  overflow:hidden;display:flex;align-items:center;justify-content:center;
+    radial-gradient(1200px 700px at 50% 115%, rgba(255,120,60,.55), transparent 60%),
+    radial-gradient(900px 600px at 10% -10%, rgba(255,240,170,.9), transparent 60%),
+    linear-gradient(170deg,var(--bg1),var(--bg2));
 }
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none}
 
-/* fliegende Bits im Hintergrund */
-.bits{position:fixed;inset:0;pointer-events:none;z-index:0}
-.bit{position:absolute;font-family:'Fredoka';font-weight:700;font-size:34px;
-  width:58px;height:58px;border:4px solid var(--ink);border-radius:50%;
-  display:grid;place-items:center;box-shadow:4px 4px 0 var(--ink);
-  animation:float 6s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-22px) rotate(6deg)}}
-
-.stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
-  transform:scale(var(--s,1));transform-origin:center}
+/* ============ 3D-Bühne ============ */
+.scene{position:fixed;inset:0;perspective:1700px;perspective-origin:50% 40%;
+  display:flex;align-items:center;justify-content:center}
+.fit{transform:scale(var(--s,1));transform-style:preserve-3d}
+.rig{position:relative;width:880px;height:860px;transform-style:preserve-3d;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 
 /* ---------- Monitor ---------- */
-.monitor{position:relative;width:900px;height:640px;background:var(--case);
-  border:6px solid var(--ink);border-radius:46px;
-  box-shadow:12px 14px 0 var(--ink), inset -14px -14px 0 var(--case-dark);
-  padding:42px 46px 96px}
-.screen{position:relative;width:100%;height:100%;background:var(--screen);
-  border:6px solid var(--ink);border-radius:34px;overflow:hidden;
-  box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
-.screen::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px)}
-.screen::after{content:"";position:absolute;top:14px;left:22px;width:180px;height:60px;
-  border-radius:50%;background:rgba(255,255,255,.08);transform:rotate(-12deg);z-index:6}
+.monitor{position:absolute;left:0;top:0;width:880px;height:620px;transform-style:preserve-3d}
+.ext{position:absolute;inset:0;border-radius:56px}
+.face{position:absolute;inset:0;border-radius:56px;
+  background:linear-gradient(150deg,#fffaf0 0%,var(--clay) 35%,var(--clay2) 100%);
+  box-shadow:inset 10px 12px 18px rgba(255,255,255,.9), inset -14px -18px 30px rgba(170,125,60,.28)}
+.well{position:absolute;left:46px;top:42px;right:46px;bottom:118px;border-radius:38px;
+  background:linear-gradient(160deg,#e6d1a8,#f7e9cc);
+  box-shadow:inset 6px 8px 14px rgba(150,105,45,.45), inset -4px -4px 10px rgba(255,255,255,.8)}
+.crt{position:absolute;left:60px;top:56px;right:60px;bottom:132px;border-radius:30px;overflow:hidden;
+  background:radial-gradient(120% 100% at 50% 40%,#1b4a63 0%,#10304a 55%,#0a1d2e 100%);
+  box-shadow:inset 0 0 50px rgba(0,0,0,.65), inset 0 0 0 3px rgba(0,0,0,.35)}
+.crt::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px)}
+.crt::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 45%,rgba(125,255,178,.10),transparent 70%)}
+.glass{position:absolute;left:60px;top:56px;right:60px;bottom:132px;border-radius:30px;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 22%,transparent 23%,transparent 70%,rgba(255,255,255,.05) 71%,transparent 85%)}
 
-.brand{position:absolute;left:58px;bottom:30px;font-weight:700;font-size:22px;letter-spacing:1px}
-.brand small{display:block;font-size:13px;font-weight:600;opacity:.6;letter-spacing:2px}
-.knobs{position:absolute;right:58px;bottom:28px;display:flex;gap:16px;align-items:center}
-.knob{width:34px;height:34px;border-radius:50%;background:#bfae88;border:4px solid var(--ink);
-  box-shadow:3px 3px 0 var(--ink)}
-.power{width:46px;height:46px;border-radius:50%;background:var(--red);border:4px solid var(--ink);
-  box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;color:#fff;font-weight:700}
-.led{width:14px;height:14px;border-radius:50%;background:var(--glow);border:3px solid var(--ink);
-  box-shadow:0 0 12px var(--glow);animation:blink 1.4s infinite}
-@keyframes blink{50%{opacity:.35}}
-.grille{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:7px}
-.grille i{width:6px;height:28px;border-radius:4px;background:var(--case-dark);border:2px solid var(--ink)}
-
-.stand{width:240px;height:58px;background:var(--case);border:6px solid var(--ink);border-top:none;
-  margin-top:-6px;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);position:relative}
-.stand-base{width:400px;height:30px;background:var(--case);border:6px solid var(--ink);
-  border-radius:20px;box-shadow:8px 8px 0 var(--ink);margin-top:-4px}
-
-/* Post-it */
-.postit{position:absolute;top:-34px;right:-70px;width:170px;padding:16px 14px;
-  background:#fff57a;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
-  transform:rotate(7deg);font-weight:600;font-size:16px;line-height:1.3;z-index:3}
-.postit b{display:block;font-size:13px;letter-spacing:1px;opacity:.6;margin-bottom:4px}
-.postit::before{content:"";position:absolute;top:-14px;left:50%;width:70px;height:22px;
-  transform:translateX(-50%) rotate(-4deg);background:rgba(255,255,255,.7);border:2px solid rgba(27,27,47,.25)}
-
-/* ---------- Bildschirm-Inhalt ---------- */
-.content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:14px;font-family:'VT323',monospace;
-  color:var(--glow);text-shadow:0 0 8px rgba(125,255,178,.6);padding:20px}
-.boot{position:absolute;top:16px;left:26px;right:26px;display:flex;justify-content:space-between;font-size:18px;line-height:1.15;opacity:.75;text-align:left}
+.content{position:absolute;left:60px;top:56px;right:60px;bottom:132px;padding:18px 30px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  font-family:'VT323',monospace;color:var(--glow);text-shadow:0 0 8px rgba(125,255,178,.55);
+  transform-style:preserve-3d}
+.boot{width:100%;display:flex;justify-content:space-between;font-size:18px;opacity:.75}
 .boot .ok{color:var(--glow2)}
-.hero{display:flex;align-items:center;gap:22px;margin-top:26px}
-.hero h1{text-align:left}
-
-.mascot{width:118px;height:118px;flex-shrink:0;animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-
-h1{font-family:'Fredoka';font-weight:700;font-size:54px;line-height:1;color:#fff;
-  text-shadow:4px 4px 0 var(--pink), 8px 8px 0 var(--ink);letter-spacing:1px;text-align:center}
-.sub{font-size:26px;color:var(--glow2);text-shadow:0 0 8px rgba(255,230,107,.6)}
-.parts{display:flex;gap:10px;margin:4px 0 6px}
+.hero{display:flex;align-items:center;gap:30px;transform-style:preserve-3d}
+h1{font-family:'Fredoka';font-weight:700;font-size:56px;line-height:.98;color:#fff;
+  text-shadow:0 2px 0 #ffe0ef,0 4px 0 #ff9cc4,0 6px 0 #ff6fa5,0 8px 0 #e04c86,0 10px 0 #b8336a,0 16px 18px rgba(0,0,0,.45)}
+.sub{font-size:26px;color:var(--glow2);text-shadow:0 0 8px rgba(255,230,107,.55);margin-top:-6px}
+.parts{display:flex;gap:12px}
 .chip{font-family:'Fredoka';font-weight:600;font-size:15px;color:var(--ink);text-shadow:none;
-  padding:5px 12px;border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 #000}
-
-.login{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
-.prompt{font-size:26px}
-.cursor{display:inline-block;width:12px;height:22px;background:var(--glow);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  padding:6px 14px;border-radius:999px;
+  box-shadow:0 5px 0 rgba(0,0,0,.35), inset 0 -3px 0 rgba(0,0,0,.12), inset 0 3px 0 rgba(255,255,255,.55)}
+.login{display:flex;flex-direction:column;align-items:center;gap:10px}
+.prompt{font-size:24px}
+.cursor{display:inline-block;width:11px;height:20px;background:var(--glow);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.row{display:flex;gap:18px;align-items:center}
 .codebox{display:flex;gap:10px}
-.codebox input{width:54px;height:62px;text-align:center;font-family:'VT323';font-size:44px;
-  color:var(--glow);background:rgba(125,255,178,.08);border:3px solid var(--glow);
-  border-radius:12px;outline:none;caret-color:var(--glow2)}
-.codebox input:focus{border-color:var(--glow2);box-shadow:0 0 14px rgba(255,230,107,.5)}
-.btn{margin-top:6px;font-family:'Fredoka';font-weight:700;font-size:22px;color:var(--ink);
-  background:var(--glow2);border:4px solid var(--ink);border-radius:16px;padding:10px 28px;
-  box-shadow:5px 5px 0 #000;cursor:pointer;text-shadow:none;transition:transform .1s}
-.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #000}
-.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
-.hint{font-size:18px;opacity:.6}
+.codebox input{width:52px;height:60px;text-align:center;font-family:'VT323';font-size:44px;color:var(--glow);
+  background:linear-gradient(180deg,#071623,#0e2a3e);border:none;border-radius:14px;outline:none;caret-color:var(--glow2);
+  box-shadow:inset 0 5px 10px rgba(0,0,0,.6), 0 2px 0 rgba(125,255,178,.35), 0 0 0 2px rgba(125,255,178,.45)}
+.codebox input:focus{box-shadow:inset 0 5px 10px rgba(0,0,0,.6), 0 0 0 3px var(--glow2), 0 0 18px rgba(255,230,107,.5)}
+.btn{font-family:'Fredoka';font-weight:700;font-size:22px;color:var(--ink);text-shadow:none;letter-spacing:.5px;
+  background:linear-gradient(180deg,#fff27d,#ffd84d);border:none;border-radius:18px;padding:13px 26px;cursor:pointer;
+  box-shadow:0 8px 0 #c99a12, 0 14px 20px rgba(0,0,0,.45), inset 0 3px 0 rgba(255,255,255,.7);
+  transition:transform .08s, box-shadow .08s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 0 #c99a12,0 18px 24px rgba(0,0,0,.45), inset 0 3px 0 rgba(255,255,255,.7)}
+.btn:active{transform:translateY(7px);box-shadow:0 1px 0 #c99a12,0 4px 8px rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.7)}
+
+/* Maskottchen: 3D-Chip */
+.chipbot{position:relative;width:140px;height:140px;flex-shrink:0;transform-style:preserve-3d;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateZ(46px) translateY(0) rotate(-3deg)}50%{transform:translateZ(46px) translateY(-10px) rotate(3deg)}}
+.chipbot .ext{border-radius:30px;inset:20px}
+.chipbot .top{position:absolute;inset:20px;border-radius:30px;
+  background:linear-gradient(145deg,#c7b5ff,#9b7bff 55%,#7d5cf0);
+  box-shadow:inset 6px 7px 10px rgba(255,255,255,.55), inset -8px -10px 16px rgba(60,30,150,.45)}
+.chipbot .inner{position:absolute;inset:34px;border-radius:20px;background:linear-gradient(145deg,#b39cff,#a189ff);
+  box-shadow:inset 3px 4px 8px rgba(70,40,160,.35)}
+.pin{position:absolute;width:12px;height:22px;border-radius:6px;
+  background:linear-gradient(90deg,#fff2a8,#ffcf3a 50%,#d79c00);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.eye{position:absolute;top:52px;width:22px;height:28px;border-radius:50%;background:#fff;
+  box-shadow:inset -2px -3px 0 rgba(0,0,0,.12)}
+.eye::after{content:"";position:absolute;width:11px;height:13px;border-radius:50%;background:var(--ink);left:6px;top:8px}
+.eye::before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;left:12px;top:9px;z-index:2}
+.cheek{position:absolute;top:82px;width:14px;height:9px;border-radius:50%;background:#ff8fbf;opacity:.8}
+.mouth{position:absolute;left:58px;top:84px;width:24px;height:13px;border-radius:0 0 14px 14px;background:var(--ink)}
+.mouth::after{content:"";position:absolute;left:6px;bottom:1px;width:12px;height:5px;border-radius:6px 6px 0 0;background:#ff7aa8}
+
+/* Gehäuse-Details */
+.brand{position:absolute;left:66px;bottom:36px;font-weight:700;font-size:22px;letter-spacing:.5px;color:#6b5636;
+  text-shadow:0 1px 0 rgba(255,255,255,.8), 0 -1px 0 rgba(120,90,40,.4)}
+.brand small{display:block;font-size:12px;font-weight:600;letter-spacing:3px;opacity:.6}
+.grille{position:absolute;bottom:44px;left:50%;margin-left:-76px;display:flex;gap:8px}
+.grille i{width:8px;height:30px;border-radius:5px;background:#e3cda4;box-shadow:inset 2px 3px 4px rgba(130,90,35,.5), 0 1px 0 #fff}
+.knobs{position:absolute;right:62px;bottom:30px;display:flex;gap:18px;align-items:center;transform-style:preserve-3d}
+.led{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9fff3,#5fe3a1 60%,#22a866);
+  box-shadow:0 0 14px #5fe3a1;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.4;box-shadow:none}}
+.knob{width:38px;height:38px;border-radius:50%;transform:translateZ(10px);
+  background:radial-gradient(circle at 35% 30%,#f3e4c4,#c9ad78 60%,#9f8350);
+  box-shadow:0 6px 0 #8a6d3d, 0 10px 14px rgba(90,60,20,.35)}
+.power{width:52px;height:52px;border-radius:50%;transform:translateZ(12px);display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700;
+  background:radial-gradient(circle at 35% 30%,#ffb0a8,#ff5a5a 55%,#d93a3a);
+  box-shadow:0 7px 0 #a82424, 0 12px 16px rgba(120,20,20,.35);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+
+.postit{position:absolute;top:-30px;right:-58px;width:176px;padding:18px 16px 16px;
+  background:linear-gradient(160deg,#fff9a8,#ffec5c);border-radius:4px 4px 18px 4px;
+  transform:translateZ(26px) rotate(7deg);font-weight:600;font-size:17px;line-height:1.3;color:#4b3d12;
+  box-shadow:0 18px 24px rgba(80,50,0,.3), inset 0 -10px 16px rgba(220,170,0,.25)}
+.postit b{display:block;font-size:12px;letter-spacing:2px;opacity:.6;margin-bottom:4px}
+.postit::before{content:"";position:absolute;top:-12px;left:50%;width:74px;height:24px;transform:translateX(-50%) rotate(-4deg);
+  background:rgba(255,255,255,.65);box-shadow:0 2px 4px rgba(0,0,0,.08)}
+
+/* Standfuß */
+.neck{position:absolute;left:330px;top:600px;width:220px;height:110px;transform-style:preserve-3d;transform:translateZ(-40px)}
+.neck .ext,.neck .front{position:absolute;inset:0;border-radius:0;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+.neck .front{background:linear-gradient(180deg,#d8c297,var(--clay2) 40%,var(--clay))}
+.base{position:absolute;left:190px;top:636px;width:500px;height:150px;transform-style:preserve-3d;
+  transform:translateZ(-40px) rotateX(90deg)}
+.base .ext,.base .top{position:absolute;inset:0;border-radius:50%}
+.base .top{background:radial-gradient(70% 70% at 45% 35%,#fffaf0,var(--clay) 50%,var(--clay2))}
+
+.floor{position:absolute;left:50%;top:50%;width:900px;height:120px;margin-left:-450px;margin-top:280px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(120,50,0,.35),transparent);filter:blur(6px);pointer-events:none}
+
+.bits{position:fixed;inset:0;pointer-events:none}
+.bit{position:absolute;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;
+  text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.bit span{display:block;animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 </style>
 </head>
 <body>
+<div class="blob" style="width:520px;height:520px;left:-120px;top:-140px;background:#fff1a8"></div>
+<div class="blob" style="width:600px;height:600px;right:-180px;bottom:-200px;background:#ff7a59"></div>
 <div class="bits" id="bits"></div>
 
-<div class="stage" id="stage">
-  <div class="monitor">
-    <div class="postit"><b>REFERAT</b>Serge · Marc · Johannes</div>
+<div class="scene">
+  <div class="floor"></div>
+  <div class="fit" id="fit">
+  <div class="rig" id="rig">
+    <div class="base" id="base"><div class="top"></div></div>
+    <div class="neck" id="neck"><div class="front"></div></div>
 
-    <div class="screen">
-      <div class="content">
+    <div class="monitor" id="monitor">
+      <div class="face"></div>
+      <div class="well"></div>
+      <div class="crt"></div>
+
+      <div class="content" style="transform:translateZ(14px)">
         <div class="boot">
           <span>SPEICHER <span class="ok">OK</span> · STEUERWERK <span class="ok">OK</span> · RECHENWERK <span class="ok">OK</span> · E/A <span class="ok">OK</span></span>
           <span>EDVAC · 1945</span>
         </div>
         <div class="hero">
-
-        <!-- Maskottchen: kleiner Prozessor-Chip -->
-        <svg class="mascot" viewBox="0 0 140 140" aria-hidden="true">
-          <g stroke="#1b1b2f" stroke-width="5" stroke-linecap="round">
-            <line x1="40" y1="10" x2="40" y2="28"/><line x1="70" y1="10" x2="70" y2="28"/><line x1="100" y1="10" x2="100" y2="28"/>
-            <line x1="40" y1="112" x2="40" y2="130"/><line x1="70" y1="112" x2="70" y2="130"/><line x1="100" y1="112" x2="100" y2="130"/>
-            <line x1="10" y1="45" x2="28" y2="45"/><line x1="10" y1="70" x2="28" y2="70"/><line x1="10" y1="95" x2="28" y2="95"/>
-            <line x1="112" y1="45" x2="130" y2="45"/><line x1="112" y1="70" x2="130" y2="70"/><line x1="112" y1="95" x2="130" y2="95"/>
-          </g>
-          <g stroke="#ffe66b" stroke-width="3" stroke-linecap="round">
-            <line x1="40" y1="10" x2="40" y2="28"/><line x1="70" y1="10" x2="70" y2="28"/><line x1="100" y1="10" x2="100" y2="28"/>
-            <line x1="40" y1="112" x2="40" y2="130"/><line x1="70" y1="112" x2="70" y2="130"/><line x1="100" y1="112" x2="100" y2="130"/>
-            <line x1="10" y1="45" x2="28" y2="45"/><line x1="10" y1="70" x2="28" y2="70"/><line x1="10" y1="95" x2="28" y2="95"/>
-            <line x1="112" y1="45" x2="130" y2="45"/><line x1="112" y1="70" x2="130" y2="70"/><line x1="112" y1="95" x2="130" y2="95"/>
-          </g>
-          <rect x="26" y="26" width="88" height="88" rx="18" fill="#9b7bff" stroke="#1b1b2f" stroke-width="5"/>
-          <rect x="36" y="36" width="68" height="68" rx="12" fill="#b9a3ff"/>
-          <ellipse cx="55" cy="64" rx="9" ry="11" fill="#fff" stroke="#1b1b2f" stroke-width="4"/>
-          <ellipse cx="85" cy="64" rx="9" ry="11" fill="#fff" stroke="#1b1b2f" stroke-width="4"/>
-          <circle cx="57" cy="66" r="4" fill="#1b1b2f"/><circle cx="87" cy="66" r="4" fill="#1b1b2f"/>
-          <circle cx="45" cy="80" r="5" fill="#ff6fa5" opacity=".7"/><circle cx="95" cy="80" r="5" fill="#ff6fa5" opacity=".7"/>
-          <path d="M60 84 Q70 94 80 84" fill="none" stroke="#1b1b2f" stroke-width="4" stroke-linecap="round"/>
-        </svg>
-
-        <h1>Der Von-Neumann-<br>Rechner</h1>
+          <div class="chipbot" id="chipbot">
+            <div class="top"></div>
+            <div class="inner"></div>
+            <div class="eye" style="left:44px"></div><div class="eye" style="left:74px"></div>
+            <div class="cheek" style="left:38px"></div><div class="cheek" style="left:88px"></div>
+            <div class="mouth"></div>
+          </div>
+          <h1>Der Von-Neumann-<br>Rechner</h1>
         </div>
         <div class="sub">&gt; Wie ein Computer wirklich denkt</div>
         <div class="parts">
-          <span class="chip" style="background:#4fc3ff">Speicherwerk</span>
-          <span class="chip" style="background:#ff6fa5">Steuerwerk</span>
-          <span class="chip" style="background:#ffe66b">Rechenwerk</span>
-          <span class="chip" style="background:#7dffb2">Ein-/Ausgabe</span>
+          <span class="chip" style="background:linear-gradient(180deg,#8fdcff,#4fc3ff)">Speicherwerk</span>
+          <span class="chip" style="background:linear-gradient(180deg,#ffa3c7,#ff6fa5)">Steuerwerk</span>
+          <span class="chip" style="background:linear-gradient(180deg,#fff08a,#ffd84d)">Rechenwerk</span>
+          <span class="chip" style="background:linear-gradient(180deg,#a9ffd0,#5fe3a1)">Ein-/Ausgabe</span>
         </div>
-
         <form class="login" onsubmit="return false">
           <div class="prompt">ZUGANGSCODE EINGEBEN<span class="cursor"></span></div>
-          <div class="codebox">
-            <input maxlength="1" inputmode="numeric" aria-label="Ziffer 1">
-            <input maxlength="1" inputmode="numeric" aria-label="Ziffer 2">
-            <input maxlength="1" inputmode="numeric" aria-label="Ziffer 3">
-            <input maxlength="1" inputmode="numeric" aria-label="Ziffer 4">
+          <div class="row">
+            <div class="codebox">
+              <input maxlength="1" inputmode="numeric" aria-label="Ziffer 1">
+              <input maxlength="1" inputmode="numeric" aria-label="Ziffer 2">
+              <input maxlength="1" inputmode="numeric" aria-label="Ziffer 3">
+              <input maxlength="1" inputmode="numeric" aria-label="Ziffer 4">
+            </div>
+            <button class="btn">EINSCHALTEN ▶</button>
           </div>
-          <button class="btn">EINSCHALTEN ▶</button>
         </form>
       </div>
-    </div>
+      <div class="glass" style="transform:translateZ(16px)"></div>
 
-    <div class="brand">NEUMANN-O-MAT 45<small>UNIVERSAL-COMPUTER</small></div>
-    <div class="grille"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="knobs"><div class="led"></div><div class="knob"></div><div class="knob"></div><div class="power">⏻</div></div>
+      <div class="brand">NEUMANN-O-MAT 45<small>UNIVERSAL-COMPUTER</small></div>
+      <div class="grille"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="knobs"><div class="led"></div><div class="knob"></div><div class="knob"></div><div class="power">⏻</div></div>
+      <div class="postit"><b>REFERAT</b>Serge · Marc · Johannes</div>
+    </div>
   </div>
-  <div class="stand"></div>
-  <div class="stand-base"></div>
+  </div>
 </div>
 
 <script>
-// Bits verteilen
-const colors=['#4fc3ff','#ff6fa5','#7dffb2','#9b7bff','#fff'];
-const spots=[[6,12],[14,70],[4,44],[88,16],[92,60],[83,84],[18,92],[74,6],[10,28],[95,38]];
-const bits=document.getElementById('bits');
-spots.forEach(([x,y],i)=>{const d=document.createElement('div');d.className='bit';
-  d.textContent=i%2?'1':'0';d.style.left=x+'%';d.style.top=y+'%';
-  d.style.background=colors[i%colors.length];d.style.animationDelay=(i*.5)+'s';bits.appendChild(d)});
-// Monitor an Fenstergröße anpassen
-function fit(){const s=Math.min(innerWidth/1020,innerHeight/800,1.25);document.getElementById('stage').style.setProperty('--s',s)}
+// Extrusion: Schichten nach hinten stapeln -> echte Tiefe
+function mix(a,b,t){const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)),pb=b.match(/\w\w/g).map(h=>parseInt(h,16));
+  return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function extrude(el,depth,step,c1,c2){const n=Math.round(depth/step);
+  for(let i=n;i>=1;i--){const d=document.createElement('div');d.className='ext';
+    d.style.background=mix(c1,c2,i/n);d.style.transform=`translateZ(${-i*step}px)`;el.insertBefore(d,el.firstChild)}}
+extrude(document.getElementById('monitor'),80,2.5,'#e8d3a8','#a8875a');
+extrude(document.getElementById('neck'),60,3,'#e2cb9e','#b4955f');
+extrude(document.getElementById('base'),30,2.5,'#dcc395','#a8875a');
+extrude(document.getElementById('chipbot'),24,2,'#7d5cf0','#4b2fb0');
+
+// Pins am Chip
+(function(){const c=document.getElementById('chipbot');
+  [44,64,84].forEach(x=>{
+    ['top','bottom'].forEach(s=>{const p=document.createElement('div');p.className='pin';p.style.left=x+'px';p.style[s]='6px';c.appendChild(p)});
+    ['left','right'].forEach(s=>{const p=document.createElement('div');p.className='pin';p.style.width='22px';p.style.height='12px';p.style.top=x+'px';p.style[s]='6px';c.appendChild(p)});
+  });
+  c.querySelectorAll('.pin').forEach(p=>p.style.transform='translateZ(-10px)');
+})();
+
+// Schwebende 3D-Bits (Parallax)
+const palette=[['#8fdcff','#2f9fe0'],['#ffa3c7','#e0457f'],['#a9ffd0','#2fbf78'],['#c7b5ff','#6e4ee6'],['#fff08a','#e0a800']];
+const spots=[[5,10,80],[13,62,64],[4,40,52],[88,14,72],[93,55,58],[84,82,86],[17,88,70],[72,6,46],[26,18,40],[96,34,44],[60,92,50]];
+const bitsEl=document.getElementById('bits');const bitEls=[];
+spots.forEach(([x,y,s],i)=>{const d=document.createElement('div');d.className='bit';const [a,b]=palette[i%palette.length];
+  d.style.cssText=`left:${x}%;top:${y}%;width:${s}px;height:${s}px;font-size:${s*.5}px;
+    background:radial-gradient(circle at 32% 28%, #ffffff 0%, ${a} 28%, ${b} 100%);
+    box-shadow: inset -${s*.08}px -${s*.1}px ${s*.18}px rgba(0,0,0,.18), 0 ${s*.25}px ${s*.3}px rgba(120,50,0,.28);`;
+  d.innerHTML='<span>'+(i%3?'1':'0')+'</span>';d.dataset.depth=s/80;d.dataset.ph=i;bitsEl.appendChild(d);bitEls.push(d)});
+
+// Maus-Tilt
+const rig=document.getElementById('rig');
+let tx=-12,ty=6,cx=-12,cy=6,mx=0,my=0,lastMove=-1e9;
+addEventListener('pointermove',e=>{const nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;
+  tx=nx*28;ty=-ny*16+4;mx=nx;my=ny;lastMove=performance.now()});
+function loop(t){
+  if(performance.now()-lastMove>4000){tx=Math.sin(t/2600)*14;ty=4+Math.sin(t/3400)*4;mx=tx/28;my=0}
+  cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;
+  rig.style.setProperty('--ry',cx+'deg');rig.style.setProperty('--rx',cy+'deg');
+  bitEls.forEach(b=>{const k=b.dataset.depth*30,f=Math.sin(t/1100+ +b.dataset.ph)*12;
+    b.style.transform=`translate(${-mx*k}px,${-my*k+f}px)`});
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+function fit(){const s=Math.min(innerWidth/1100,innerHeight/1010,1.3);document.getElementById('fit').style.setProperty('--s',s)}
 addEventListener('resize',fit);fit();
-// Code-Felder: automatisch weiterspringen
+
 const ins=[...document.querySelectorAll('.codebox input')];
 ins.forEach((el,i)=>{el.addEventListener('input',()=>{if(el.value&&ins[i+1])ins[i+1].focus()});
   el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&ins[i-1])ins[i-1].focus()})});
