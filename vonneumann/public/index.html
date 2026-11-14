@@ -141,6 +141,14 @@ h1{font-family:'Fredoka';font-weight:700;font-size:56px;line-height:.98;color:#f
   text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .bit span{display:block;animation:float 7s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.prompt.bad{color:#ff7a8a;text-shadow:0 0 10px rgba(255,90,110,.7)}
+.prompt.good{color:var(--glow2)}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+.flash{position:absolute;left:60px;top:56px;right:60px;bottom:132px;border-radius:30px;background:#eafff2;opacity:0;pointer-events:none}
+.flash.on{animation:crtoff .9s ease-in forwards}
+@keyframes crtoff{0%{opacity:0}30%{opacity:.95;transform:scaleY(1)}70%{opacity:1;transform:scaleY(.02)}100%{opacity:0;transform:scaleY(.002) scaleX(.3)}}
+.rig.zoom{transition:transform 1s cubic-bezier(.6,0,.4,1)!important;transform:translateZ(500px) rotateX(0) rotateY(0)!important}
 </style>
 </head>
 <body>
@@ -182,8 +190,8 @@ h1{font-family:'Fredoka';font-weight:700;font-size:56px;line-height:.98;color:#f
           <span class="chip" style="background:linear-gradient(180deg,#fff08a,#ffd84d)">Rechenwerk</span>
           <span class="chip" style="background:linear-gradient(180deg,#a9ffd0,#5fe3a1)">Ein-/Ausgabe</span>
         </div>
-        <form class="login" onsubmit="return false">
-          <div class="prompt">ZUGANGSCODE EINGEBEN<span class="cursor"></span></div>
+        <form class="login" id="login">
+          <div class="prompt" id="prompt">ZUGANGSCODE EINGEBEN<span class="cursor"></span></div>
           <div class="row">
             <div class="codebox">
               <input maxlength="1" inputmode="numeric" aria-label="Ziffer 1">
@@ -191,11 +199,12 @@ h1{font-family:'Fredoka';font-weight:700;font-size:56px;line-height:.98;color:#f
               <input maxlength="1" inputmode="numeric" aria-label="Ziffer 3">
               <input maxlength="1" inputmode="numeric" aria-label="Ziffer 4">
             </div>
-            <button class="btn">EINSCHALTEN ▶</button>
+            <button class="btn" id="go" type="submit">EINSCHALTEN ▶</button>
           </div>
         </form>
       </div>
       <div class="glass" style="transform:translateZ(16px)"></div>
+      <div class="flash" id="flash" style="transform:translateZ(18px)"></div>
 
       <div class="brand">NEUMANN-O-MAT 45<small>UNIVERSAL-COMPUTER</small></div>
       <div class="grille"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -255,8 +264,30 @@ function fit(){const s=Math.min(innerWidth/1100,innerHeight/1010,1.3);document.g
 addEventListener('resize',fit);fit();
 
 const ins=[...document.querySelectorAll('.codebox input')];
-ins.forEach((el,i)=>{el.addEventListener('input',()=>{if(el.value&&ins[i+1])ins[i+1].focus()});
-  el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&ins[i-1])ins[i-1].focus()})});
+ins.forEach((el,i)=>{
+  el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&ins[i+1])ins[i+1].focus();if(ins.every(x=>x.value))send()});
+  el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&ins[i-1])ins[i-1].focus()});
+  el.addEventListener('paste',e=>{const t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,4);if(t.length){e.preventDefault();t.split('').forEach((c,k)=>ins[k]&&(ins[k].value=c));if(t.length===4)send()}});
+});
+ins[0].focus();
+const prompt=document.getElementById('prompt'),form=document.getElementById('login');
+let busy=false;
+form.addEventListener('submit',e=>{e.preventDefault();send()});
+async function send(){
+  if(busy)return;const code=ins.map(x=>x.value).join('');
+  if(code.length<4){setMsg('BITTE 4 ZIFFERN EINGEBEN','bad');return}
+  busy=true;setMsg('PRÜFE ZUGANGSCODE ...','');
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    if(r.ok){setMsg('ZUGRIFF GEWÄHRT ✔','good');
+      setTimeout(()=>{document.getElementById('flash').classList.add('on');document.getElementById('rig').classList.add('zoom')},500);
+      setTimeout(()=>location.href='/app',1500);return}
+    setMsg('ZUGRIFF VERWEIGERT ✖','bad');form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');
+    ins.forEach(x=>x.value='');ins[0].focus();
+  }catch{setMsg('KEINE VERBINDUNG ZUM SERVER','bad')}
+  busy=false;
+}
+function setMsg(t,c){prompt.className='prompt '+c;prompt.innerHTML=t+'<span class="cursor"></span>'}
 </script>
 </body>
 </html>

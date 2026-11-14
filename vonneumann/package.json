@@ -1,0 +1,10 @@
+{
+  "name": "von-neumann-rechner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interaktive Lern-Website zum Von-Neumann-Rechner (Referat Serge, Marc, Johannes)",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": { "node": ">=18" }
+}

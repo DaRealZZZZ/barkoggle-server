@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Neumann-O-Mat 45</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<div class="blob" style="width:520px;height:520px;left:-120px;top:-140px;background:#fff1a8"></div>
+<div class="blob" style="width:600px;height:600px;right:-180px;bottom:-200px;background:#ff7a59"></div>
+<div class="bits" id="bits"></div>
+
+<div class="scene">
+<div class="fit" id="fit">
+<div class="rig" id="rig">
+  <div class="base" id="base"><div class="top"></div></div>
+  <div class="neck" id="neck"><div class="front"></div></div>
+
+  <div class="monitor" id="monitor">
+    <div class="face"></div>
+    <div class="well"></div>
+    <div class="crt"></div>
+
+    <main class="screen" id="screen" style="transform:translateZ(8px)">
+
+      <!-- ============ MENÜ ============ -->
+      <section class="slide" data-ch="0" data-t="Menü">
+        <div class="sh"><span class="kap">C:\NEUMANN&gt; START.EXE</span><h2>Hauptmenü</h2></div>
+        <div class="menu">
+          <div class="hello">
+            <div class="bubble">Hi, ich bin <b>Chippy</b> – ein kleiner Prozessor. Ich zeig euch, wie ich <b>denke</b>! Wählt ein Kapitel 👉</div>
+            <div class="chippy bob" data-chippy></div>
+          </div>
+          <div class="tiles">
+            <button class="card yel tile" data-go="1"><div class="icon" style="background:#ffd84d">🔌</div><div><div class="num">KAPITEL 1</div><h3>Die Neuerung</h3><p>Warum Kabel umstecken out war</p><span class="who">🎤 Serge</span></div></button>
+            <button class="card blue tile" data-go="4"><div class="icon" style="background:#4fc3ff">🌍</div><div><div class="num">KAPITEL 2</div><h3>Bedeutung</h3><p>Von 1945 bis in dein Handy</p><span class="who">🎤 Marc</span></div></button>
+            <button class="card pink tile" data-go="7"><div class="icon" style="background:#ff6fa5">⚙️</div><div><div class="num">KAPITEL 3</div><h3>Aufbau &amp; Arbeitsweise</h3><p>Werke, Befehle &amp; Simulator</p><span class="who">🎤 Johannes</span></div></button>
+            <button class="card grn tile" data-go="11"><div class="icon" style="background:#5fe3a1">🏆</div><div><div class="num">KAPITEL 4</div><h3>Quiz</h3><p>Habt ihr's verstanden?</p><span class="who">🎤 alle</span></div></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 1.1 VORHER ============ -->
+      <section class="slide" data-ch="1" data-t="Vorher">
+        <div class="sh"><span class="kap">KAPITEL 1 · 1/3</span><h2>Wie programmierte man <i>vorher</i>?</h2><span class="spk">🎤 Serge</span></div>
+        <div class="story" id="story">
+          <div class="card yel show"><div class="icon" style="background:#ffd84d">🧵</div><span class="year">um 1805</span>
+            <h3>Jacquard-Webstuhl</h3><p>Joseph-Marie Jacquard steuert seinen Webstuhl mit <b>Lochkarten</b>. Das Muster ist „programmierbar“.</p>
+            <div class="bad">✖ Programm fest vorgegeben – keine Sprünge, keine Schleifen</div></div>
+          <div class="card pink"><div class="icon" style="background:#ff6fa5">🔌</div><span class="year">1940er</span>
+            <h3>Schalter &amp; Kabelsalat</h3><p>Frühe Rechner wie der <b>ENIAC</b> werden „programmiert“, indem man <b>Unmengen von Kabeln und Schaltern</b> umsteckt.</p>
+            <div class="bad">✖ Neues Programm = Maschine neu verdrahten (Tage!)</div></div>
+          <div class="card grn"><div class="icon" style="background:#5fe3a1">💡</div><span class="year">1945</span>
+            <h3>John von Neumann</h3><p>„<b>First Draft of a Report on the EDVAC</b>“: Er fasst die Ideen mehrerer Forscher zusammen und ergänzt das entscheidende Konzept:</p>
+            <div class="good">✔ Programme werden flexibel <u>im Speicher</u> abgelegt statt verdrahtet</div></div>
+        </div>
+        <div class="foot"><p class="lead">Problem bis dahin: Das <b>Programm steckte in der Hardware</b>. Wie nervig das ist, probiert ihr gleich selbst aus …</p>
+          <button class="b3 p" id="storyNext">Weiter aufdecken ▶</button></div>
+      </section>
+
+      <!-- ============ 1.2 MINISPIEL ============ -->
+      <section class="slide" data-ch="1" data-t="Minispiel">
+        <div class="sh"><span class="kap">KAPITEL 1 · 2/3</span><h2>Mini-Spiel: Kabel vs. Speicher</h2><span class="spk">🎤 Serge</span></div>
+        <div class="game">
+          <div class="card pink">
+            <h3>🔌 1944: Programmieren per Steckbrett</h3>
+            <div class="task" id="gTaskL">Auftrag: Berechne <b>A + B</b>. Klicke zwei Buchsen nacheinander an, um ein Kabel zu stecken. Kabel anklicken = entfernen.</div>
+            <svg id="board" viewBox="0 0 520 250"></svg>
+            <div class="counter">Handgriffe: <b id="cntL">0</b> Ergebnis: <span class="res" id="resL">–</span></div>
+          </div>
+          <div class="card grn">
+            <h3>💾 1945: Von-Neumann-Rechner</h3>
+            <div class="task">Das Programm steht im <b>Speicher</b> – genau wie die Daten. Zum Ändern: Befehl anklicken!</div>
+            <div class="vmem" id="vmem"></div>
+            <div class="counter">Handgriffe: <b id="cntR">0</b> Ergebnis: <span class="res" id="resR">8</span></div>
+            <div class="compare" style="margin-top:14px;grid-template-columns:1fr">
+              <button class="b3 pu" id="gChange">📢 Chef: „Jetzt bitte A − B!“</button>
+              <div class="verdict" id="verdict">Speicher schlägt Kabel! 🏆</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 1.3 NEUERUNG ============ -->
+      <section class="slide" data-ch="1" data-t="Die Neuerung">
+        <div class="sh"><span class="kap">KAPITEL 1 · 3/3</span><h2>Die Neuerung auf einen Blick</h2><span class="spk">🎤 Serge</span></div>
+        <div class="idea">
+          <div class="bigmsg">
+            <div class="card yel">Programm <span class="hl2">und</span> Daten liegen im <span class="hl2">gemeinsamen Speicherwerk</span> – als Bitfolgen in durchnummerierten Zeilen.</div>
+            <div class="facts">
+              <div class="card fact"><div class="icon" style="background:#4fc3ff">🔄</div><p><b>Flexibel:</b> Neues Programm einfach laden statt neu verdrahten.</p></div>
+              <div class="card fact"><div class="icon" style="background:#ff6fa5">↩️</div><p><b>Sprünge &amp; Schleifen:</b> (bedingte) Sprünge werden möglich.</p></div>
+              <div class="card fact"><div class="icon" style="background:#ffd84d">🧰</div><p><b>Universal-Computer:</b> eine Maschine für beliebige Aufgaben.</p></div>
+              <div class="card fact"><div class="icon" style="background:#5fe3a1">🧩</div><p><b>Klarer Aufbau:</b> Rechenwerk, Steuerwerk, E/A-Werke + Speicher.</p></div>
+            </div>
+          </div>
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+            <div class="kap">SPEICHERWERK (Ausschnitt)</div>
+            <div class="memblock" id="memdemo"></div>
+            <p class="lead" style="font-size:17px;margin-top:auto">Für den Computer sind das alles nur <b>Nullen und Einsen</b>. Ob eine Zeile ein Befehl oder eine Zahl ist, entscheidet nur, <b>wie</b> sie gelesen wird.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2.1 ZEITSTRAHL ============ -->
+      <section class="slide" data-ch="2" data-t="Zeitstrahl">
+        <div class="sh"><span class="kap">KAPITEL 2 · 1/3</span><h2>Zeitreise: Vom Webstuhl zum Smartphone</h2><span class="spk">🎤 Marc</span></div>
+        <div class="tl" id="tl"><div class="line"></div></div>
+        <div class="tldet">
+          <div class="card" id="tlcard"></div>
+          <div class="panel"><div class="kap">TIPP</div><p class="lead" style="font-size:17px">Klickt die Stationen auf dem Zeitstrahl an – oder drückt <b>▶</b> für die nächste Station.<br><br>Achtet darauf: <b>Ab wann steckt das Programm im Speicher?</b></p></div>
+        </div>
+      </section>
+
+      <!-- ============ 2.2 BEDEUTUNG ============ -->
+      <section class="slide" data-ch="2" data-t="Bedeutung">
+        <div class="sh"><span class="kap">KAPITEL 2 · 2/3</span><h2>Warum ist das so wichtig?</h2><span class="spk">🎤 Marc</span></div>
+        <div class="imp" id="imp">
+          <div class="card yel"><div class="icon" style="background:#ffd84d">💿</div><div><h3>Software wird „erfunden“</h3><div class="more">antippen ▾</div>
+            <p>Programme sind austauschbar, ohne die Maschine umzubauen. Erst dadurch entstehen <b>Software, Betriebssysteme, Apps</b> – und eine ganze Software-Industrie.</p></div></div>
+          <div class="card pink"><div class="icon" style="background:#ff6fa5">🤖</div><div><h3>Programme bearbeiten Programme</h3><div class="more">antippen ▾</div>
+            <p>Weil ein Programm selbst nur Daten im Speicher ist, können andere Programme es <b>laden, übersetzen (Compiler) und installieren</b>. Updates? Genau deshalb möglich!</p></div></div>
+          <div class="card blue"><div class="icon" style="background:#4fc3ff">🏗️</div><div><h3>Bauplan bis heute</h3><div class="more">antippen ▾</div>
+            <p>Fast alle Computer – PC, Laptop, Smartphone, Konsole – arbeiten im Kern noch nach diesem Prinzip (mit Verbesserungen wie Cache und mehreren Kernen).</p></div></div>
+          <div class="card grn"><div class="icon" style="background:#5fe3a1">🎓</div><div><h3>Grundmodell der Informatik</h3><div class="more">antippen ▾</div>
+            <p>Mit dem Modell versteht man, wie ein Prozessor Befehle holt, decodiert und ausführt – die Basis für Maschinensprache und Assembler.</p></div></div>
+        </div>
+        <div class="kap" style="margin-top:14px">WO STECKT VON NEUMANN DRIN? (Karte umdrehen)</div>
+        <div class="devices" id="devices"></div>
+      </section>
+
+      <!-- ============ 2.3 FLASCHENHALS ============ -->
+      <section class="slide" data-ch="2" data-t="Flaschenhals">
+        <div class="sh"><span class="kap">KAPITEL 2 · 3/3</span><h2>Der Haken: der Von-Neumann-Flaschenhals</h2><span class="spk">🎤 Marc</span></div>
+        <div class="neckwrap">
+          <canvas id="neckCv" width="1460" height="1060"></canvas>
+          <div class="card ctrls">
+            <p style="font-size:16px">Befehle <b style="color:#1f8ac4">●</b> und Daten <b style="color:#c23c75">●</b> müssen sich <b>einen einzigen Bus</b> zum Speicher teilen. Der Prozessor ist viel schneller als der Speicher – also <b>wartet</b> er. Den Begriff prägte <b>John Backus 1977</b>.</p>
+            <label>Prozessor-Tempo: <span id="cpuV">normal</span></label>
+            <input type="range" id="cpuSpd" min="1" max="5" value="2">
+            <label>CPU wartet auf Daten:</label>
+            <div class="meter"><i id="waitM"></i></div>
+            <label>Lösungen ausprobieren:</label>
+            <div class="seg">
+              <button class="b3 sm bl" id="tCache">🧠 Cache: AUS</button>
+              <button class="b3 sm pu" id="tHarv">🛣️ Harvard: AUS</button>
+            </div>
+            <p style="font-size:14px;opacity:.75;margin-top:auto"><b>Cache</b> = kleiner, schneller Zwischenspeicher direkt im Prozessor.<br><b>Harvard-Architektur</b> = getrennte Speicher &amp; Busse für Befehle und Daten.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3.1 AUFBAU ============ -->
+      <section class="slide" data-ch="3" data-t="Aufbau">
+        <div class="sh"><span class="kap">KAPITEL 3 · 1/4</span><h2>Aufbau des Von-Neumann-Rechners</h2><span class="spk">🎤 Johannes</span></div>
+        <div class="arch">
+          <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
+            <svg id="archSvg" viewBox="0 0 720 470"></svg>
+            <div class="legend"><span><svg width="46" height="14"><line x1="2" y1="7" x2="44" y2="7" stroke="#ffd84d" stroke-width="9"/><line x1="2" y1="7" x2="44" y2="7" stroke="#10304a" stroke-width="3"/></svg>Steuersignale</span>
+              <span><svg width="46" height="14"><line x1="2" y1="7" x2="44" y2="7" stroke="#e8f4ff" stroke-width="3.5"/></svg>Datensignale</span>
+              <span style="margin-left:auto">Klickt auf ein Werk!</span></div>
+          </div>
+          <div class="card info" id="archInfo"></div>
+        </div>
+      </section>
+
+      <!-- ============ 3.2 BEFEHLSWORT ============ -->
+      <section class="slide" data-ch="3" data-t="Befehle">
+        <div class="sh"><span class="kap">KAPITEL 3 · 2/4</span><h2>Eine Speicherzeile: Befehlsteil + Adressteil</h2><span class="spk">🎤 Johannes</span></div>
+        <div class="word">
+          <div class="panel" style="display:flex;flex-direction:column;justify-content:center">
+            <p class="lead" style="text-align:center">Jede Zeile hat eine <b>Adresse</b> und enthält 8 Bit. Klickt die Bits an!</p>
+            <div class="bitsrow">
+              <div class="bgrp"><span class="lbl" style="background:#ff8fbf">Befehlsteil</span><div class="bs" id="bsB"></div></div>
+              <div class="bgrp"><span class="lbl" style="background:#7fd2ff">Adressteil</span><div class="bs" id="bsA"></div></div>
+            </div>
+            <div class="decode"><span class="eq">=</span><span class="mn" id="wMn">LAD 12</span></div>
+            <div class="mean" id="wMean"></div>
+            <div class="booktab">
+              <table><tr><th>Adr.</th><th>Befehlsteil</th><th>Adressteil</th></tr><tr><td>00</td><td>0101</td><td>1100</td></tr><tr><td>01</td><td>1001</td><td>1101</td></tr><tr><td>02</td><td>0110</td><td>1110</td></tr></table>
+              <div class="arr">⟶<br>Binär ist schwer zu lesen – deshalb nutzt man <b>Mnemocode</b> (Assembler)</div>
+              <table><tr><th>Adr.</th><th>Mnemocode</th></tr><tr><td>00</td><td>LAD 12</td></tr><tr><td>01</td><td>ADD 13</td></tr><tr><td>02</td><td>SPE 14</td></tr></table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Befehlssatz unseres Rechners</h3>
+            <p style="font-size:14px;opacity:.7;margin-bottom:8px">Klick auf einen Befehl stellt ihn oben ein.</p>
+            <div class="optable" id="optable"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3.3 STEUERWERK & RECHENWERK ============ -->
+      <section class="slide" data-ch="3" data-t="Steuer- & Rechenwerk">
+        <div class="sh"><span class="kap">KAPITEL 3 · 3/4</span><h2>Steuerwerk &amp; Rechenwerk von innen</h2><span class="spk">🎤 Johannes</span></div>
+        <div class="parts2">
+          <div class="card pink"><h3>Steuerwerk</h3>
+            <svg viewBox="0 0 380 400" id="svgStw">
+              <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a2140"/></marker></defs>
+              <rect x="20" y="40" width="300" height="270" rx="16" fill="rgba(255,255,255,.35)" stroke="#2a2140" stroke-width="2.5"/>
+              <g stroke="#2a2140" stroke-width="2.5" fill="none" marker-end="url(#ah)">
+                <path d="M120 30 V70"/><path d="M240 100 H262"/><path d="M90 130 V160"/><path d="M90 200 V235"/><path d="M210 112 V255 H158"/>
+                <path d="M75 300 L55 340"/><path d="M110 300 L150 340"/>
+              </g>
+              <g class="part" data-p="sw"><rect class="mainp" x="65" y="0" width="120" height="30" rx="8" fill="#8fdcff" stroke="#2a2140" stroke-width="2"/><text x="125" y="20" text-anchor="middle">Speicherwerk</text></g>
+              <g class="part" data-p="br"><rect class="mainp" x="40" y="70" width="200" height="60" rx="12" fill="#ffd3e5" stroke="#2a2140" stroke-width="2"/><text x="140" y="90" text-anchor="middle">Befehlsregister</text>
+                <rect x="50" y="98" width="88" height="24" rx="6" fill="#ff8fbf"/><text x="94" y="115" text-anchor="middle" style="font-size:13px">Befehlsteil</text>
+                <rect x="142" y="98" width="88" height="24" rx="6" fill="#7fd2ff"/><text x="186" y="115" text-anchor="middle" style="font-size:13px">Adressteil</text></g>
+              <g class="part" data-p="bz"><rect class="mainp" x="262" y="78" width="100" height="44" rx="10" fill="#ffd84d" stroke="#2a2140" stroke-width="2"/><text x="312" y="97" text-anchor="middle" style="font-size:14px">Befehls-</text><text x="312" y="114" text-anchor="middle" style="font-size:14px">zähler</text></g>
+              <g class="part" data-p="dec"><rect class="mainp" x="35" y="160" width="110" height="40" rx="10" fill="#c7b5ff" stroke="#2a2140" stroke-width="2"/><text x="90" y="186" text-anchor="middle">Decodierer</text></g>
+              <g class="part" data-p="mi"><rect class="mainp" x="35" y="235" width="120" height="65" rx="10" fill="#c7b5ff" stroke="#2a2140" stroke-width="2"/><text x="95" y="263" text-anchor="middle">Mikro-</text><text x="95" y="283" text-anchor="middle">instruktionen</text></g>
+              <g class="part" data-p="rw"><rect class="mainp" x="0" y="340" width="110" height="34" rx="8" fill="#ffd84d" stroke="#2a2140" stroke-width="2"/><text x="55" y="362" text-anchor="middle">Rechenwerk</text></g>
+              <g class="part" data-p="ea"><rect class="mainp" x="120" y="340" width="140" height="34" rx="8" fill="#5fe3a1" stroke="#2a2140" stroke-width="2"/><text x="190" y="362" text-anchor="middle">Ein- &amp; Ausgabe</text></g>
+            </svg></div>
+          <div class="card yel"><h3>Rechenwerk</h3>
+            <svg viewBox="0 0 380 400" id="svgRw">
+              <rect x="20" y="40" width="340" height="250" rx="16" fill="rgba(255,255,255,.35)" stroke="#2a2140" stroke-width="2.5"/>
+              <g stroke="#2a2140" stroke-width="2.5" fill="none" marker-end="url(#ah)">
+                <path d="M110 105 L165 165"/><path d="M300 32 L245 165"/><path d="M150 262 L110 340"/><path d="M235 262 L285 340"/>
+              </g>
+              <text x="30" y="165" style="font-family:Fredoka;font-size:14px;fill:#2a2140">gespeicherter Wert</text>
+              <text x="282" y="118" style="font-family:Fredoka;font-size:14px;fill:#2a2140">zweiter Wert</text>
+              <g class="part" data-p="akk"><rect class="mainp" x="45" y="70" width="140" height="36" rx="12" fill="#fff" stroke="#2a2140" stroke-width="2"/><text x="115" y="94" text-anchor="middle">Akkumulator</text></g>
+              <g class="part" data-p="sw2"><rect class="mainp" x="245" y="0" width="120" height="32" rx="8" fill="#8fdcff" stroke="#2a2140" stroke-width="2"/><text x="305" y="21" text-anchor="middle">Speicherwerk</text></g>
+              <g class="part" data-p="alu"><path class="mainp" d="M120 165 H290 L255 262 H155 Z" fill="#e9b200" stroke="#2a2140" stroke-width="2"/><text x="205" y="218" text-anchor="middle">Rechenlogik</text></g>
+              <g class="part" data-p="sw3"><rect class="mainp" x="40" y="340" width="130" height="34" rx="8" fill="#8fdcff" stroke="#2a2140" stroke-width="2"/><text x="105" y="362" text-anchor="middle">Speicherwerk</text></g>
+              <g class="part" data-p="stw"><rect class="mainp" x="220" y="340" width="130" height="34" rx="8" fill="#ff8fbf" stroke="#2a2140" stroke-width="2"/><text x="285" y="362" text-anchor="middle">Steuerwerk</text></g>
+            </svg></div>
+          <div class="card" id="partInfo"></div>
+        </div>
+      </section>
+
+      <!-- ============ 3.4 SIMULATOR ============ -->
+      <section class="slide" data-ch="3" data-t="Simulator">
+        <div class="sh" style="margin-bottom:12px"><span class="kap">KAPITEL 3 · 4/4</span><h2>Simulator: Schritt für Schritt</h2><span class="spk">🎤 Johannes</span></div>
+        <div class="sim" id="sim">
+          <div class="card memc">
+            <div class="ttl">💾 Speicherwerk <small>Zeile anklicken = bearbeiten</small></div>
+            <div class="mhead"><span>Adr.</span><span>Befehls­teil</span><span>Adress­teil</span><span>Mnemocode / Zahl</span></div>
+            <div class="mrows" id="mrows"></div>
+          </div>
+          <div class="midcol">
+            <div class="card stw">
+              <div class="ttl">🎛️ Steuerwerk</div>
+              <div class="regs">
+                <div class="reg"><label>Befehlszähler</label><div class="disp" id="rBZ">00</div></div>
+                <div class="reg"><label>Befehlsregister (Befehlsteil | Adressteil)</label><div class="br2"><div class="disp" id="rBT"><span class="p1">––––</span></div><div class="disp" id="rAT"><span class="p2">––––</span></div></div></div>
+                <div class="reg"><label>Decodierer</label><div class="disp small" id="rDec">–</div></div>
+                <div class="reg" style="grid-row:span 1"><label>Mikroinstruktionen</label><div class="micro" id="rMi">–</div></div>
+              </div>
+            </div>
+            <div class="card rew">
+              <div class="ttl">🧮 Rechenwerk</div>
+              <div class="alurow">
+                <div class="reg"><label>Akkumulator (gespeicherter Wert)</label><div class="disp" id="rAK">0</div></div>
+                <div class="reg"><label>Zweiter Wert (aus Speicherwerk)</label><div class="disp" id="rZW">–</div></div>
+              </div>
+              <div class="alu" id="rALU"><span>Rechenlogik</span><span class="op" id="rOp"></span></div>
+            </div>
+          </div>
+          <div class="rightcol">
+            <div class="card eac">
+              <div class="ttl">⌨️ Ein- &amp; Ausgabe</div>
+              <div class="eaio"><label style="font-size:13px;font-weight:700">Eingabe:<input id="ioIn" type="number" min="0" max="255" value="7"></label>
+                <div><div style="font-size:13px;font-weight:700">Ausgabe:</div><div class="outs" id="ioOut"></div></div></div>
+            </div>
+            <div class="phases" id="phases"><b data-ph="fetch">1 Holen</b><b data-ph="inc">2 BZ+1</b><b data-ph="dec">3 Decodieren</b><b data-ph="exe">4 Ausführen</b></div>
+            <div class="explain"><div class="chippy" data-chippy id="simChip"></div><div class="bubble" id="simTxt"></div></div>
+            <div class="simctl">
+              <button class="b3 sm" id="bStep">⏭ Schritt</button>
+              <button class="b3 sm g" id="bRun">▶ Auto</button>
+              <button class="b3 sm w" id="bReset">↺</button>
+              <button class="b3 sm pu" id="bProto">📋 Protokoll</button>
+            </div>
+            <div class="simctl">
+              <select id="prog"></select>
+              <span class="spd">🐢<input type="range" id="speed" min="1" max="5" value="2">🐇</span>
+            </div>
+          </div>
+          <div class="overlay" id="ovProto"><div class="card"><div style="display:flex;align-items:center"><h3>📋 Protokoll der Befehlsabarbeitung</h3><button class="b3 sm w" style="margin-left:auto" data-close>✖ schließen</button></div>
+            <p style="font-size:14px;opacity:.7">Genau so könnt ihr die Abarbeitung auch auf Papier notieren (Aufgabe 2, S. 129).</p>
+            <div class="proto"><table><thead><tr><th>Takt</th><th>BZ</th><th>Befehl (binär)</th><th>Mnemo</th><th>Akku danach</th><th>Was passiert?</th></tr></thead><tbody id="protoBody"></tbody></table></div></div></div>
+          <div class="overlay" id="ovEdit"><div class="card editor" style="max-width:520px" id="editCard"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ 4 QUIZ ============ -->
+      <section class="slide" data-ch="4" data-t="Quiz">
+        <div class="sh"><span class="kap">KAPITEL 4</span><h2>Quiz-Zeit!</h2><span class="spk">🎤 alle</span></div>
+        <div class="quiz" id="quiz">
+          <div class="qside"><div class="chippy bob" data-chippy id="quizChip"></div><div class="score" id="qScore">0 PUNKTE</div><div class="qprog" id="qProg"></div></div>
+          <div class="qmain" id="qMain"></div>
+        </div>
+        <canvas class="confetti" id="confetti" width="1196" height="676"></canvas>
+      </section>
+
+    </main>
+    <div class="glass" style="transform:translateZ(14px)"></div>
+    <div class="flick" id="flick" style="transform:translateZ(15px)"></div>
+
+    <div class="brand">NEUMANN-O-MAT 45<small>UNIVERSAL-COMPUTER</small></div>
+    <nav class="nav" id="nav">
+      <button class="nb arrow" id="prev" title="Zurück (←)">◀</button>
+      <button class="nb" data-nav="0">⌂ Menü</button>
+      <button class="nb" data-nav="1">1 Neuerung</button>
+      <button class="nb" data-nav="2">2 Bedeutung</button>
+      <button class="nb" data-nav="3">3 Aufbau</button>
+      <button class="nb" data-nav="4">4 Quiz</button>
+      <button class="nb arrow" id="next" title="Weiter (→)">▶</button>
+    </nav>
+    <div class="pages" id="pages"></div>
+    <div class="knobs"><div class="led"></div><button class="power" id="power" title="Ausschalten (abmelden)">⏻</button></div>
+  </div>
+</div>
+</div>
+</div>
+
+<script src="/app/app.js"></script>
+</body>
+</html>
