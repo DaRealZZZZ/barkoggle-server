@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neumann-O-Mat 45</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b1b2f;
+  --bg1:#ffd66b; --bg2:#ffb347;
+  --case:#f4e9d2; --case-dark:#d9c8a3;
+  --screen:#0f2a3d; --glow:#7dffb2; --glow2:#ffe66b;
+  --pink:#ff6fa5; --blue:#4fc3ff; --purple:#9b7bff; --red:#ff5a5a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(27,27,47,.12) 1.5px, transparent 0) 0 0/26px 26px,
+    linear-gradient(160deg,var(--bg1),var(--bg2));
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+
+/* fliegende Bits im Hintergrund */
+.bits{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bit{position:absolute;font-family:'Fredoka';font-weight:700;font-size:34px;
+  width:58px;height:58px;border:4px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;box-shadow:4px 4px 0 var(--ink);
+  animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-22px) rotate(6deg)}}
+
+.stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
+  transform:scale(var(--s,1));transform-origin:center}
+
+/* ---------- Monitor ---------- */
+.monitor{position:relative;width:900px;height:640px;background:var(--case);
+  border:6px solid var(--ink);border-radius:46px;
+  box-shadow:12px 14px 0 var(--ink), inset -14px -14px 0 var(--case-dark);
+  padding:42px 46px 96px}
+.screen{position:relative;width:100%;height:100%;background:var(--screen);
+  border:6px solid var(--ink);border-radius:34px;overflow:hidden;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+.screen::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px)}
+.screen::after{content:"";position:absolute;top:14px;left:22px;width:180px;height:60px;
+  border-radius:50%;background:rgba(255,255,255,.08);transform:rotate(-12deg);z-index:6}
+
+.brand{position:absolute;left:58px;bottom:30px;font-weight:700;font-size:22px;letter-spacing:1px}
+.brand small{display:block;font-size:13px;font-weight:600;opacity:.6;letter-spacing:2px}
+.knobs{position:absolute;right:58px;bottom:28px;display:flex;gap:16px;align-items:center}
+.knob{width:34px;height:34px;border-radius:50%;background:#bfae88;border:4px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink)}
+.power{width:46px;height:46px;border-radius:50%;background:var(--red);border:4px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;color:#fff;font-weight:700}
+.led{width:14px;height:14px;border-radius:50%;background:var(--glow);border:3px solid var(--ink);
+  box-shadow:0 0 12px var(--glow);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+.grille{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:7px}
+.grille i{width:6px;height:28px;border-radius:4px;background:var(--case-dark);border:2px solid var(--ink)}
+
+.stand{width:240px;height:58px;background:var(--case);border:6px solid var(--ink);border-top:none;
+  margin-top:-6px;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);position:relative}
+.stand-base{width:400px;height:30px;background:var(--case);border:6px solid var(--ink);
+  border-radius:20px;box-shadow:8px 8px 0 var(--ink);margin-top:-4px}
+
+/* Post-it */
+.postit{position:absolute;top:-34px;right:-70px;width:170px;padding:16px 14px;
+  background:#fff57a;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+  transform:rotate(7deg);font-weight:600;font-size:16px;line-height:1.3;z-index:3}
+.postit b{display:block;font-size:13px;letter-spacing:1px;opacity:.6;margin-bottom:4px}
+.postit::before{content:"";position:absolute;top:-14px;left:50%;width:70px;height:22px;
+  transform:translateX(-50%) rotate(-4deg);background:rgba(255,255,255,.7);border:2px solid rgba(27,27,47,.25)}
+
+/* ---------- Bildschirm-Inhalt ---------- */
+.content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;font-family:'VT323',monospace;
+  color:var(--glow);text-shadow:0 0 8px rgba(125,255,178,.6);padding:20px}
+.boot{position:absolute;top:16px;left:26px;right:26px;display:flex;justify-content:space-between;font-size:18px;line-height:1.15;opacity:.75;text-align:left}
+.boot .ok{color:var(--glow2)}
+.hero{display:flex;align-items:center;gap:22px;margin-top:26px}
+.hero h1{text-align:left}
+
+.mascot{width:118px;height:118px;flex-shrink:0;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+h1{font-family:'Fredoka';font-weight:700;font-size:54px;line-height:1;color:#fff;
+  text-shadow:4px 4px 0 var(--pink), 8px 8px 0 var(--ink);letter-spacing:1px;text-align:center}
+.sub{font-size:26px;color:var(--glow2);text-shadow:0 0 8px rgba(255,230,107,.6)}
+.parts{display:flex;gap:10px;margin:4px 0 6px}
+.chip{font-family:'Fredoka';font-weight:600;font-size:15px;color:var(--ink);text-shadow:none;
+  padding:5px 12px;border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 #000}
+
+.login{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
+.prompt{font-size:26px}
+.cursor{display:inline-block;width:12px;height:22px;background:var(--glow);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+.codebox{display:flex;gap:10px}
+.codebox input{width:54px;height:62px;text-align:center;font-family:'VT323';font-size:44px;
+  color:var(--glow);background:rgba(125,255,178,.08);border:3px solid var(--glow);
+  border-radius:12px;outline:none;caret-color:var(--glow2)}
+.codebox input:focus{border-color:var(--glow2);box-shadow:0 0 14px rgba(255,230,107,.5)}
+.btn{margin-top:6px;font-family:'Fredoka';font-weight:700;font-size:22px;color:var(--ink);
+  background:var(--glow2);border:4px solid var(--ink);border-radius:16px;padding:10px 28px;
+  box-shadow:5px 5px 0 #000;cursor:pointer;text-shadow:none;transition:transform .1s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #000}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+.hint{font-size:18px;opacity:.6}
+</style>
+</head>
+<body>
+<div class="bits" id="bits"></div>
+
+<div class="stage" id="stage">
+  <div class="monitor">
+    <div class="postit"><b>REFERAT</b>Serge · Marc · Johannes</div>
+
+    <div class="screen">
+      <div class="content">
+        <div class="boot">
+          <span>SPEICHER <span class="ok">OK</span> · STEUERWERK <span class="ok">OK</span> · RECHENWERK <span class="ok">OK</span> · E/A <span class="ok">OK</span></span>
+          <span>EDVAC · 1945</span>
+        </div>
+        <div class="hero">
+
+        <!-- Maskottchen: kleiner Prozessor-Chip -->
+        <svg class="mascot" viewBox="0 0 140 140" aria-hidden="true">
+          <g stroke="#1b1b2f" stroke-width="5" stroke-linecap="round">
+            <line x1="40" y1="10" x2="40" y2="28"/><line x1="70" y1="10" x2="70" y2="28"/><line x1="100" y1="10" x2="100" y2="28"/>
+            <line x1="40" y1="112" x2="40" y2="130"/><line x1="70" y1="112" x2="70" y2="130"/><line x1="100" y1="112" x2="100" y2="130"/>
+            <line x1="10" y1="45" x2="28" y2="45"/><line x1="10" y1="70" x2="28" y2="70"/><line x1="10" y1="95" x2="28" y2="95"/>
+            <line x1="112" y1="45" x2="130" y2="45"/><line x1="112" y1="70" x2="130" y2="70"/><line x1="112" y1="95" x2="130" y2="95"/>
+          </g>
+          <g stroke="#ffe66b" stroke-width="3" stroke-linecap="round">
+            <line x1="40" y1="10" x2="40" y2="28"/><line x1="70" y1="10" x2="70" y2="28"/><line x1="100" y1="10" x2="100" y2="28"/>
+            <line x1="40" y1="112" x2="40" y2="130"/><line x1="70" y1="112" x2="70" y2="130"/><line x1="100" y1="112" x2="100" y2="130"/>
+            <line x1="10" y1="45" x2="28" y2="45"/><line x1="10" y1="70" x2="28" y2="70"/><line x1="10" y1="95" x2="28" y2="95"/>
+            <line x1="112" y1="45" x2="130" y2="45"/><line x1="112" y1="70" x2="130" y2="70"/><line x1="112" y1="95" x2="130" y2="95"/>
+          </g>
+          <rect x="26" y="26" width="88" height="88" rx="18" fill="#9b7bff" stroke="#1b1b2f" stroke-width="5"/>
+          <rect x="36" y="36" width="68" height="68" rx="12" fill="#b9a3ff"/>
+          <ellipse cx="55" cy="64" rx="9" ry="11" fill="#fff" stroke="#1b1b2f" stroke-width="4"/>
+          <ellipse cx="85" cy="64" rx="9" ry="11" fill="#fff" stroke="#1b1b2f" stroke-width="4"/>
+          <circle cx="57" cy="66" r="4" fill="#1b1b2f"/><circle cx="87" cy="66" r="4" fill="#1b1b2f"/>
+          <circle cx="45" cy="80" r="5" fill="#ff6fa5" opacity=".7"/><circle cx="95" cy="80" r="5" fill="#ff6fa5" opacity=".7"/>
+          <path d="M60 84 Q70 94 80 84" fill="none" stroke="#1b1b2f" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+
+        <h1>Der Von-Neumann-<br>Rechner</h1>
+        </div>
+        <div class="sub">&gt; Wie ein Computer wirklich denkt</div>
+        <div class="parts">
+          <span class="chip" style="background:#4fc3ff">Speicherwerk</span>
+          <span class="chip" style="background:#ff6fa5">Steuerwerk</span>
+          <span class="chip" style="background:#ffe66b">Rechenwerk</span>
+          <span class="chip" style="background:#7dffb2">Ein-/Ausgabe</span>
+        </div>
+
+        <form class="login" onsubmit="return false">
+          <div class="prompt">ZUGANGSCODE EINGEBEN<span class="cursor"></span></div>
+          <div class="codebox">
+            <input maxlength="1" inputmode="numeric" aria-label="Ziffer 1">
+            <input maxlength="1" inputmode="numeric" aria-label="Ziffer 2">
+            <input maxlength="1" inputmode="numeric" aria-label="Ziffer 3">
+            <input maxlength="1" inputmode="numeric" aria-label="Ziffer 4">
+          </div>
+          <button class="btn">EINSCHALTEN ▶</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="brand">NEUMANN-O-MAT 45<small>UNIVERSAL-COMPUTER</small></div>
+    <div class="grille"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="knobs"><div class="led"></div><div class="knob"></div><div class="knob"></div><div class="power">⏻</div></div>
+  </div>
+  <div class="stand"></div>
+  <div class="stand-base"></div>
+</div>
+
+<script>
+// Bits verteilen
+const colors=['#4fc3ff','#ff6fa5','#7dffb2','#9b7bff','#fff'];
+const spots=[[6,12],[14,70],[4,44],[88,16],[92,60],[83,84],[18,92],[74,6],[10,28],[95,38]];
+const bits=document.getElementById('bits');
+spots.forEach(([x,y],i)=>{const d=document.createElement('div');d.className='bit';
+  d.textContent=i%2?'1':'0';d.style.left=x+'%';d.style.top=y+'%';
+  d.style.background=colors[i%colors.length];d.style.animationDelay=(i*.5)+'s';bits.appendChild(d)});
+// Monitor an Fenstergröße anpassen
+function fit(){const s=Math.min(innerWidth/1020,innerHeight/800,1.25);document.getElementById('stage').style.setProperty('--s',s)}
+addEventListener('resize',fit);fit();
+// Code-Felder: automatisch weiterspringen
+const ins=[...document.querySelectorAll('.codebox input')];
+ins.forEach((el,i)=>{el.addEventListener('input',()=>{if(el.value&&ins[i+1])ins[i+1].focus()});
+  el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&ins[i-1])ins[i-1].focus()})});
+</script>
+</body>
+</html>
